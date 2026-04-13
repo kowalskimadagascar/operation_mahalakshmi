@@ -1,0 +1,23 @@
+[
+  {
+    "timestamp_ms": 0,
+    "tamil_text": "முன்பே வா",
+    "transliteration": "Munbe vaa",
+    "translation": "Come to me before I call",
+    "tactical_note": "Imperative/Intimate form"
+  },
+  {
+    "timestamp_ms": 2000,
+    "tamil_text": "என் அன்பே வா",
+    "transliteration": "En anbe vaa",
+    "translation": "My love, come",
+    "tactical_note": "Anbe = My love"
+  },
+  {
+    "timestamp_ms": 4000,
+    "tamil_text": "பூப்பாதே வா",
+    "transliteration": "Poopathe vaa",
+    "translation": "My blooming flower, come",
+    "tactical_note": "Poopathe = Flower-like one"
+  }
+]

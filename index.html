@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF KEY_STRATEGY">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operation Mahalakshmi - PoC</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: #e0e0e0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        #player-container {
+            text-align: center;
+            padding: 20px;
+            border: 2px solid #333;
+            border-radius: 15px;
+            background: #1e1e1e;
+            width: 80%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .lyric-line {
+            font-size: 1.5rem;
+            margin: 20px 0;
+            transition: all 0.3s ease;
+            opacity: 0.3;
+            filter: blur(1px);
+        }
+        .lyric-line.active {
+            opacity: 1;
+            filter: blur(0);
+            color: #00ffcc;
+            transform: scale(1.1);
+            text-shadow: 0 0 10px #00ffcc;
+        }
+        .transliteration {
+            display: block;
+            font-size: 1rem;
+            color: #888;
+        }
+        .translation {
+            display: block;
+            font-size: 0.9rem;
+            font-style: italic;
+            color: #aaa;
+        }
+        #controls {
+            margin-top: 30px;
+        }
+        button {
+            padding: 10px 25px;
+            font-size: 1rem;
+            background-color: #00ffcc;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #121212;
+        }
+        button:hover {
+            background-color: #00cca3;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="player-container">
+        <h2 style="color: #00ffcc;">Operation Mahalakshmi PoC</h2>
+        <div id="lyrics-display">
+            <p class="lyric-line" id="line-0">Click Play to Start</p>
+        </div>
+        
+        <div id="controls">
+            <button id="play-btn">▶ PLAY MISSION</button>
+        </div>
+        <p id="status" style="font-size: 0.7rem; color: #444; margin-top: 20px;">Waiting for intelligence...</p>
+    </div>
+
+    <!-- We use a placeholder audio loop for the PoC -->
+    <audio id="audio-player" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+
+    <script>
+        let lyricsData = [];
+        const audio = document.getElementById('audio-player');
+        const playBtn = document.getElementById('play-btn');
+        const display = document.getElementById('lyrics-display');
+        const status = document.getElementById('status');
+
+        // Load the Intelligence
+        async function loadIntelligence() {
+            try {
+                const response = await fetch('data.json');
+                lyricsData = await response.json();
+                status.innerText = "Intelligence Loaded. Ready for deployment.";
+            } catch (err) {
+                status.innerText = "ERROR: Intelligence retrieval failed.";
+                console.error(err);
+            }
+        }
+
+        function updateLyrics() {
+            const currentTimeMs = audio.currentTime * 1000;
+            
+            // Find the active lyric line
+            const activeLine = lyricsData.find((line, index) => {
+                const nextLine = lyricsData[index + 1];
+                return currentTimeMs >= line.timestamp_ms && (!nextLine || currentTimeMs < nextLine.timestamp_ms);
+            });
+
+            if (activeLine) {
+                display.innerHTML = `
+                    <div class="lyring-line active">
+                        <span class="lyric-line active">${activeLine.tamil_text}</span>
+                        <span class="transliteration">${activeLine.transliteration}</span>
+                        <span class="translation">${activeLine.translation}</span>
+                    </div>
+                `;
+                // Note: In a real app, we'd update existing DOM nodes to avoid innerHTML flicker
+                // But for a PoC, this is simple and effective.
+            }
+        }
+
+        playBtn.addEventListener('click', () => {
+            if (audio.paused) {
+                audio.play();
+                playBtn.innerText = "⏸ PAUSE MISSION";
+                // Attach the tracker
+                audio.ontimeupdate = updateLyrics;
+            } else {
+                audio.pause();
+                playBtn.innerText = "▶ PLAY MISSION";
+            }
+        });
+
+        loadIntelligence();
+    </script>
+</body>
+</html>
